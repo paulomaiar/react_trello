@@ -167,4 +167,30 @@ describe('Dashboard Kanban e API', () => {
             expect.objectContaining({ coluna: 'andamento' }),
         ))
     })
+
+    test('reabre uma tarefa concluída e mantém a coluna atualizada mesmo com resposta parcial', async () => {
+        const user = userEvent.setup()
+        const tarefaConcluida = {
+            ...dadosPorUrl['/tarefas'][0],
+            coluna: 'concluido',
+            concluida: true,
+        }
+        api.get.mockImplementation((url) => Promise.resolve({
+            data: url === '/tarefas' ? [tarefaConcluida] : dadosPorUrl[url] ?? [],
+        }))
+        api.put.mockResolvedValueOnce({
+            data: { id: tarefaConcluida.id, coluna: 'afazer', concluida: true },
+        })
+
+        renderDashboard()
+
+        await user.click(await screen.findByRole('button', { name: 'Reabrir' }))
+
+        await waitFor(() => expect(api.put).toHaveBeenCalledWith(
+            '/tarefas/1',
+            expect.objectContaining({ coluna: 'afazer' }),
+        ))
+        expect(screen.getByRole('combobox', { name: 'Status' })).toHaveValue('A FAZER')
+        expect(screen.getByRole('button', { name: 'Concluir' })).toBeInTheDocument()
+    })
 })

@@ -30,7 +30,7 @@ test('Logout: Sair encerra a sessão e protege a rota raiz', async ({ page }) =>
   await expect(page).toHaveURL(/\/login$/);
 });
 
-test('Desafio: mover tarefa para outra coluna, voltar e limpar', async ({ page }) => {
+test('Desafio: concluir, reabrir, persistir e excluir tarefa', async ({ page }) => {
   const nome = `Tarefa E2E desafio ${Date.now()}`;
 
   await fazerLogin(page);
@@ -50,11 +50,17 @@ test('Desafio: mover tarefa para outra coluna, voltar e limpar', async ({ page }
   });
   await expect(tarefaConcluida).toBeVisible();
 
-  await tarefaConcluida.locator('select.status-select').selectOption('A FAZER');
+  await tarefaConcluida.getByRole('button', { name: 'Reabrir', exact: true }).click();
   const tarefaReaberta = coluna(page, 'A fazer').getByRole('listitem').filter({
     hasText: nome,
   });
   await expect(tarefaReaberta).toBeVisible();
 
-  await excluirTarefa(page, tarefaReaberta, nome);
+  await page.reload();
+  const tarefaPersistida = coluna(page, 'A fazer').getByRole('listitem').filter({
+    hasText: nome,
+  });
+  await expect(tarefaPersistida).toBeVisible();
+
+  await excluirTarefa(page, tarefaPersistida, nome);
 });

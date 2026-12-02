@@ -31,14 +31,17 @@ function normalizarPayloadTarefa(payload = {}) {
 }
 
 function normalizarColunaVisual(coluna, concluida = false) {
-  if (concluida || coluna === 'concluido' || coluna === 'CONCLUÍDA') return 'CONCLUÍDA'
+  if (coluna !== undefined && coluna !== null && coluna !== '') {
+    const colunaNormalizada = normalizarColuna(coluna)
 
-  const colunaNormalizada = normalizarColuna(coluna)
+    if (colunaNormalizada === 'concluido') return 'CONCLUÍDA'
+    if (colunaNormalizada === 'andamento') return 'EM ANDAMENTO'
+    if (colunaNormalizada === 'afazer') return 'A FAZER'
 
-  if (colunaNormalizada === 'andamento') return 'EM ANDAMENTO'
-  if (colunaNormalizada === 'afazer') return 'A FAZER'
+    return coluna
+  }
 
-  return coluna || 'A FAZER'
+  return concluida ? 'CONCLUÍDA' : 'A FAZER'
 }
 
 function normalizarTarefaVisual(tarefa = {}) {

@@ -77,9 +77,20 @@ export default function Dashboard() {
     }
 
     async function atualizarTarefa(id, dadosAtualizados) {
-        const resposta = await api.put(`/tarefas/${id}`, normalizarPayloadTarefa(dadosAtualizados))
+        const payload = normalizarPayloadTarefa(dadosAtualizados)
+        const resposta = await api.put(`/tarefas/${id}`, payload)
         setTarefas((prev) =>
-            prev.map((tarefa) => (String(tarefa.id) === String(id) ? resposta.data : tarefa))
+            prev.map((tarefa) => {
+                if (String(tarefa.id) !== String(id)) return tarefa
+
+                const tarefaAtualizada = { ...tarefa, ...resposta.data, ...payload }
+                if (payload.coluna !== undefined) {
+                    tarefaAtualizada.concluida =
+                        normalizarTarefaVisual(tarefaAtualizada).coluna === 'CONCLUÍDA'
+                }
+
+                return tarefaAtualizada
+            })
         )
     }
 
